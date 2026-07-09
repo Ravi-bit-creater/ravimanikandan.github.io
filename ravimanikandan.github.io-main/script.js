@@ -1,0 +1,1299 @@
+/* ============================================================
+ * RANDOM ACCENT PALETTE — runs immediately on every page load
+ * Applies vivid accent colors over the dark or light base
+ * ============================================================ */
+(function applyRandomAccentPalette() {
+    const palettes = [
+        { primary: '#6366f1', secondary: '#4f46e5', accent: '#a5b4fc' }, // Indigo
+        { primary: '#06b6d4', secondary: '#0891b2', accent: '#67e8f9' }, // Cyan
+        { primary: '#ec4899', secondary: '#db2777', accent: '#f9a8d4' }, // Pink
+        { primary: '#84cc16', secondary: '#65a30d', accent: '#bef264' }, // Lime
+        { primary: '#f59e0b', secondary: '#d97706', accent: '#fcd34d' }, // Amber
+        { primary: '#a855f7', secondary: '#9333ea', accent: '#d8b4fe' }, // Violet
+        { primary: '#f43f5e', secondary: '#e11d48', accent: '#fda4af' }, // Rose
+        { primary: '#14b8a6', secondary: '#0d9488', accent: '#5eead4' }, // Teal
+        { primary: '#38bdf8', secondary: '#0ea5e9', accent: '#7dd3fc' }, // Sky
+        { primary: '#fb923c', secondary: '#f97316', accent: '#fdba74' }, // Orange
+    ];
+    const p = palettes[Math.floor(Math.random() * palettes.length)];
+    const r = document.documentElement;
+    r.style.setProperty('--primary-color', p.primary);
+    r.style.setProperty('--secondary-color', p.secondary);
+    r.style.setProperty('--accent-color', p.accent);
+})();
+
+/* ============================================================
+ * CUSTOM CURSOR — main dot + 4 lagging colorful satellite dots
+ * ============================================================ */
+(function initCustomCursor() {
+    const cursor = document.getElementById('custom-cursor');
+    const dots = Array.from(document.querySelectorAll('.cursor-dot'));
+
+    if (!cursor || !dots.length) return;
+
+    // Skip on touch-only devices
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+    // Track real mouse position
+    let mx = -200, my = -200;
+
+    // Each trailing dot has its own smoothed position
+    const positions = dots.map(() => ({ x: -200, y: -200 }));
+
+    // Easing factors — higher index = more lag
+    const easing = [0.18, 0.13, 0.09, 0.065];
+
+    // Move main cursor instantly
+    document.addEventListener('mousemove', (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+        cursor.style.left = mx + 'px';
+        cursor.style.top = my + 'px';
+    });
+
+    // Animate trailing dots with lerp
+    function animate() {
+        dots.forEach((dot, i) => {
+            const p = positions[i];
+            // The first dot follows mouse, each subsequent dot follows the one before
+            const targetX = i === 0 ? mx : positions[i - 1].x;
+            const targetY = i === 0 ? my : positions[i - 1].y;
+            p.x += (targetX - p.x) * easing[i];
+            p.y += (targetY - p.y) * easing[i];
+            dot.style.left = p.x + 'px';
+            dot.style.top = p.y + 'px';
+        });
+        requestAnimationFrame(animate);
+    }
+    animate();
+
+    // Hover effect on interactive elements
+    const hoverTargets = 'a, button, .project-card, .certificate-card, .filter-btn, .btn, input, textarea, .view-details-btn';
+
+    document.addEventListener('mouseover', (e) => {
+        if (e.target.closest(hoverTargets)) {
+            cursor.classList.add('cursor-hover');
+        }
+    });
+    document.addEventListener('mouseout', (e) => {
+        if (e.target.closest(hoverTargets)) {
+            cursor.classList.remove('cursor-hover');
+        }
+    });
+
+    // Click shrink effect
+    document.addEventListener('mousedown', () => cursor.classList.add('cursor-click'));
+    document.addEventListener('mouseup', () => cursor.classList.remove('cursor-click'));
+
+    // Hide when leaving window
+    document.addEventListener('mouseleave', () => { cursor.style.opacity = '0'; dots.forEach(d => d.style.opacity = '0'); });
+    document.addEventListener('mouseenter', () => { cursor.style.opacity = '1'; dots.forEach(d => d.style.opacity = '0.85'); });
+})();
+
+class Portfolio {
+    constructor() {
+        this.init();
+    }
+
+    init() {
+        console.log("%c🚀 Welcome to Ravi Manikandan's Data Science Portfolio!", "color: #2563eb; font-size: 18px; font-weight: bold;");
+        console.log("%c📊 Data Science | Business Analytics | Machine Learning", "color: #64748b; font-size: 14px;");
+        console.log("%c💻 Built with HTML, CSS, and JavaScript", "color: #10b981;");
+        console.log("%c🔧 Features: Dark Mode | Project Filtering | Modals | Animations | SEO | Accessibility", "color: #f59e0b;");
+        console.log("%c📧 Contact: ravimanikandanm@gmail.com | 📱 9384710789", "color: #8b5cf6;");
+
+        this.setupElements();
+        this.setupEventListeners();
+        this.setupObservers();
+        this.initialize3DVisualization();
+        this.preloadCriticalResources();
+        this.measurePerformance();
+
+        // Initialize certificate files mapping with metadata
+        this.certificateFiles = {
+            'g1': {
+                path: "certificates/google/g1.pdf",
+                title: "Google Data Analytics Professional Certificate",
+                issuer: "Google via Coursera",
+                date: "2023",
+                description: "Complete 8-course professional certificate covering the entire data analytics process"
+            },
+            'g2': {
+                path: "certificates/google/g2.pdf",
+                title: "Google Data Analytics Capstone Project",
+                issuer: "Google via Coursera",
+                date: "2023",
+                description: "Complete case study analyzing Cyclistic bike-share data"
+            },
+            'g3': {
+                path: "certificates/google/g3.pdf",
+                title: "Google Advanced Data Analytics Certificate",
+                issuer: "Google via Coursera",
+                date: "2023",
+                description: "Advanced data analytics techniques and machine learning fundamentals"
+            },
+            'ibm1': {
+                path: "certificates/ibm/ibm1.pdf",
+                title: "IBM Data Science Professional Certificate",
+                issuer: "IBM via Coursera",
+                date: "2023",
+                description: "9-course program covering data science methodology, Python, SQL, and machine learning"
+            },
+            'ibm2': {
+                path: "certificates/ibm/ibm2.pdf",
+                title: "Python for Data Science and AI",
+                issuer: "IBM via Coursera",
+                date: "2023",
+                description: "Python programming fundamentals for data science and artificial intelligence"
+            },
+            'ibm3': {
+                path: "certificates/ibm/ibm3.pdf",
+                title: "Data Visualization with Python",
+                issuer: "IBM via Coursera",
+                date: "2023",
+                description: "Creating effective data visualizations using Python libraries"
+            }
+        };
+
+        // Load PDF.js library dynamically
+        this.loadPDFJS();
+    }
+
+    setupElements() {
+        // DOM Elements
+        this.menuToggle = document.getElementById('menuToggle');
+        this.navLinks = document.querySelector('.nav-links');
+        this.backToTop = document.getElementById('backToTop');
+        this.currentYear = document.getElementById('currentYear');
+        this.nav = document.querySelector('nav');
+        this.messageForm = document.getElementById('messageForm');
+        this.themeToggle = document.getElementById('themeToggle');
+        this.projectFilters = document.getElementById('projectFilters');
+        this.projectCards = document.querySelectorAll('.marquee-track:not(.marquee-track-clone) .project-card');
+        this.projectCount = document.getElementById('projectCount');
+        this.downloadResume = document.getElementById('downloadResume');
+        this.loadingOverlay = document.getElementById('loadingOverlay');
+        this.loadTime = document.getElementById('loadTime');
+
+        // 3D Visualization Elements
+        this.dataCube = document.querySelector('.data-cube');
+        this.toggleBtn = document.getElementById('toggleAnimation');
+        this.dataPoints = document.querySelectorAll('.data-point');
+
+        // Modal Elements
+        this.viewDetailsBtns = document.querySelectorAll('.view-details-btn');
+        this.modals = document.querySelectorAll('.modal');
+        this.modalCloses = document.querySelectorAll('.modal-close');
+        this.modalOverlays = document.querySelectorAll('.modal-overlay');
+        this.resumePreviewModal = document.getElementById('resumePreviewModal');
+
+        // Certificate Elements
+        this.viewCertificateBtns = document.querySelectorAll('.view-certificate-btn');
+        this.certificatesSection = document.getElementById('certificates');
+
+        // Statistics Elements
+        this.statNumbers = document.querySelectorAll('.stat-number[data-count]');
+        this.aboutSection = document.getElementById('about');
+
+        // Performance measurement
+        this.pageLoadStart = performance.now();
+
+        // Set current year
+        if (this.currentYear) {
+            this.currentYear.textContent = new Date().getFullYear();
+        }
+    }
+
+    setupEventListeners() {
+        // Theme toggle (light/dark mode)
+        if (this.themeToggle) {
+            this.themeToggle.addEventListener('click', () => this.toggleTheme());
+        }
+
+        // Mobile menu
+        if (this.menuToggle) {
+            this.menuToggle.addEventListener('click', () => this.toggleMobileMenu());
+        }
+
+        // Close mobile menu when clicking a link
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => this.closeMobileMenu());
+        });
+
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', (e) => this.handleSmoothScroll(e, anchor));
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => this.handleScroll());
+
+        // Back to top
+        if (this.backToTop) {
+            this.backToTop.addEventListener('click', () => this.scrollToTop());
+        }
+
+        // Contact form
+        if (this.messageForm) {
+            this.messageForm.addEventListener('submit', (e) => this.handleFormSubmit(e));
+        }
+
+        // Project filtering
+        if (this.projectFilters) {
+            this.projectFilters.addEventListener('click', (e) => this.handleProjectFilter(e));
+        }
+
+        // Project modals
+        this.viewDetailsBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => this.openProjectModal(e, btn));
+        });
+
+        // Certificate view buttons - SIMPLE VERSION
+        if (this.viewCertificateBtns.length > 0) {
+            this.viewCertificateBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => this.handleCertificateViewSimple(e, btn));
+            });
+        }
+
+        // Close modal with close button
+        this.modalCloses.forEach(closeBtn => {
+            closeBtn.addEventListener('click', () => this.closeCurrentModal());
+        });
+
+        // Close modal with overlay click
+        this.modalOverlays.forEach(overlay => {
+            overlay.addEventListener('click', () => this.closeCurrentModal());
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', (e) => this.handleKeyDown(e));
+
+        // Resume download
+        if (this.downloadResume) {
+            this.downloadResume.addEventListener('click', () => this.trackDownload());
+        }
+
+        // Track all downloads
+        document.querySelectorAll('a[download]').forEach(link => {
+            link.addEventListener('click', () => this.trackDownload(link));
+        });
+
+        // Project card keyboard navigation
+        this.projectCards.forEach(card => {
+            card.addEventListener('keydown', (e) => this.handleProjectCardKeyDown(e, card));
+        });
+
+        // Certificate card keyboard navigation
+        const certificateCards = document.querySelectorAll('.certificate-card');
+        certificateCards.forEach(card => {
+            card.addEventListener('keydown', (e) => this.handleCertificateCardKeyDown(e, card));
+        });
+
+        // Initialize themes
+        this.initTheme();
+    }
+
+    setupObservers() {
+        // Intersection Observer for About Section Statistics
+        if (this.aboutSection) {
+            const aboutObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        this.animateStatistics();
+                        aboutObserver.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.5,
+                rootMargin: '0px 0px -100px 0px'
+            });
+            aboutObserver.observe(this.aboutSection);
+        }
+
+        // Intersection Observer for Skills Section
+        const skillsSection = document.querySelector('#skills');
+        if (skillsSection) {
+            const skillsObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        this.animateSkillBars();
+                        skillsObserver.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.3,
+                rootMargin: '0px 0px -50px 0px'
+            });
+            skillsObserver.observe(skillsSection);
+        }
+
+        // Intersection Observer for Certificates Section
+        if (this.certificatesSection) {
+            const certificatesObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        this.animateCertificateCards();
+                        certificatesObserver.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.3,
+                rootMargin: '0px 0px -50px 0px'
+            });
+            certificatesObserver.observe(this.certificatesSection);
+        }
+
+        // Intersection Observer for Resume Section
+        const resumeSection = document.querySelector('.resume');
+        if (resumeSection) {
+            const resumeObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        this.animateResumeSection();
+                        resumeObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.3 });
+            resumeObserver.observe(resumeSection);
+        }
+
+        // Lazy loading for images
+        if ('IntersectionObserver' in window) {
+            const imageObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const img = entry.target;
+                        img.src = img.dataset.src;
+                        img.classList.remove('loading');
+                        imageObserver.unobserve(img);
+                    }
+                });
+            });
+
+            document.querySelectorAll('img[data-src]').forEach(img => {
+                imageObserver.observe(img);
+            });
+        }
+    }
+
+    initialize3DVisualization() {
+        if (!this.dataCube) return;
+
+        // Cube rotation variables
+        let isRotating = true;
+        let rotationX = -15;
+        let rotationY = -15;
+        let mouseDown = false;
+        let lastMouseX = 0;
+        let lastMouseY = 0;
+
+        // Manual rotation with mouse
+        this.dataCube.addEventListener('mousedown', (e) => {
+            mouseDown = true;
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+            this.dataCube.style.cursor = 'grabbing';
+            this.dataCube.style.animationPlayState = 'paused';
+            e.preventDefault();
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!mouseDown) return;
+
+            const deltaX = e.clientX - lastMouseX;
+            const deltaY = e.clientY - lastMouseY;
+
+            rotationY += deltaX * 0.5;
+            rotationX -= deltaY * 0.5;
+
+            this.dataCube.style.transform = `rotateX(${rotationX}deg) rotateY(${rotationY}deg)`;
+
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+        });
+
+        document.addEventListener('mouseup', () => {
+            mouseDown = false;
+            this.dataCube.style.cursor = 'grab';
+            if (isRotating) {
+                this.dataCube.style.animationPlayState = 'running';
+            }
+        });
+
+        // Touch support for mobile
+        this.dataCube.addEventListener('touchstart', (e) => {
+            mouseDown = true;
+            lastMouseX = e.touches[0].clientX;
+            lastMouseY = e.touches[0].clientY;
+            this.dataCube.style.animationPlayState = 'paused';
+            e.preventDefault();
+        });
+
+        document.addEventListener('touchmove', (e) => {
+            if (!mouseDown) return;
+
+            const deltaX = e.touches[0].clientX - lastMouseX;
+            const deltaY = e.touches[0].clientY - lastMouseY;
+
+            rotationY += deltaX * 0.5;
+            rotationX -= deltaY * 0.5;
+
+            this.dataCube.style.transform = `rotateX(${rotationX}deg) rotateY(${rotationY}deg)`;
+
+            lastMouseX = e.touches[0].clientX;
+            lastMouseY = e.touches[0].clientY;
+            e.preventDefault();
+        });
+
+        document.addEventListener('touchend', () => {
+            mouseDown = false;
+            if (isRotating) {
+                this.dataCube.style.animationPlayState = 'running';
+            }
+        });
+
+        // Toggle animation button functionality
+        if (this.toggleBtn) {
+            this.toggleBtn.addEventListener('click', () => {
+                isRotating = !isRotating;
+
+                if (isRotating) {
+                    this.dataCube.style.animationPlayState = 'running';
+                    this.toggleBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                    this.toggleBtn.setAttribute('title', 'Pause Animation');
+                    this.toggleBtn.setAttribute('aria-label', 'Pause animation');
+                } else {
+                    this.dataCube.style.animationPlayState = 'paused';
+                    this.toggleBtn.innerHTML = '<i class="fas fa-play"></i>';
+                    this.toggleBtn.setAttribute('title', 'Play Animation');
+                    this.toggleBtn.setAttribute('aria-label', 'Play animation');
+                }
+            });
+        }
+
+        // Data point interactions
+        if (this.dataPoints.length > 0) {
+            this.dataPoints.forEach(point => {
+                point.addEventListener('click', (e) => {
+                    e.stopPropagation();
+
+                    // Add pulse animation
+                    point.style.animation = 'none';
+                    point.style.transform = 'scale(2)';
+
+                    setTimeout(() => {
+                        point.style.animation = '';
+                        point.style.transform = '';
+                    }, 300);
+
+                    // Show tooltip with technology info
+                    const icon = point.querySelector('i');
+                    if (icon) {
+                        const iconClass = Array.from(icon.classList)
+                            .find(cls => cls.startsWith('fa-'));
+
+                        const messages = {
+                            'fa-python': 'Python: Data analysis, Machine Learning, Automation',
+                            'fa-r-project': 'R Programming: Statistical analysis, Data visualization',
+                            'fa-database': 'SQL Databases: MySQL, PostgreSQL, Data management',
+                            'fa-chart-pie': 'Power BI: Business intelligence, Interactive dashboards',
+                            'fa-robot': 'Machine Learning: Predictive modeling, AI algorithms'
+                        };
+
+                        if (iconClass && messages[iconClass]) {
+                            this.showNotification(messages[iconClass], 'info');
+                        }
+                    }
+                });
+
+                point.addEventListener('mouseenter', () => {
+                    point.style.zIndex = '100';
+                    point.style.transform = 'scale(1.2)';
+                });
+
+                point.addEventListener('mouseleave', () => {
+                    point.style.zIndex = '';
+                    point.style.transform = '';
+                });
+            });
+        }
+
+        // Add hover effect for cube
+        this.dataCube.addEventListener('mouseenter', () => {
+            this.dataCube.style.cursor = 'grab';
+        });
+
+        this.dataCube.addEventListener('mouseleave', () => {
+            if (!mouseDown) {
+                this.dataCube.style.cursor = 'default';
+            }
+        });
+    }
+
+    // THEME METHODS
+    initTheme() {
+        // Determine mode: saved preference → system preference → light default
+        const saved = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = saved === 'dark' || (!saved && prefersDark);
+
+        if (isDark) {
+            document.body.classList.add('dark-mode');
+        } else {
+            document.body.classList.remove('dark-mode');
+        }
+
+        // Clean up the early flash-prevention class from <html>
+        document.documentElement.classList.remove('dark-mode-early');
+
+        this.updateThemeToggleIcon(isDark);
+
+        // Follow system changes only if user hasn't set a manual preference
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+            if (!localStorage.getItem('theme')) {
+                document.body.classList.toggle('dark-mode', e.matches);
+                this.updateThemeToggleIcon(e.matches);
+            }
+        });
+    }
+
+    updateThemeToggleIcon(isDark) {
+        const toggle = document.getElementById('themeToggle');
+        if (!toggle) return;
+        const moon = toggle.querySelector('.fa-moon');
+        const sun = toggle.querySelector('.fa-sun');
+        if (moon) moon.style.display = isDark ? 'none' : 'inline-block';
+        if (sun) sun.style.display = isDark ? 'inline-block' : 'none';
+    }
+
+    toggleTheme() {
+        const isDark = document.body.classList.toggle('dark-mode');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        this.updateThemeToggleIcon(isDark);
+        this.showNotification(`Switched to ${isDark ? 'dark' : 'light'} mode`, 'info');
+        this.announceToScreenReader(`Switched to ${isDark ? 'dark' : 'light'} mode`);
+    }
+
+    // Mobile Menu Methods
+    toggleMobileMenu() {
+        this.navLinks.classList.toggle('active');
+        const isOpen = this.navLinks.classList.contains('active');
+        this.menuToggle.innerHTML = isOpen ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
+        this.menuToggle.setAttribute('aria-expanded', isOpen);
+        this.menuToggle.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+
+        if (isOpen) {
+            this.trapFocus(this.navLinks);
+        }
+    }
+
+    closeMobileMenu() {
+        this.navLinks.classList.remove('active');
+        this.menuToggle.innerHTML = '<i class="fas fa-bars"></i>';
+        this.menuToggle.setAttribute('aria-expanded', 'false');
+        this.menuToggle.setAttribute('aria-label', 'Open menu');
+    }
+
+    // Smooth Scrolling
+    handleSmoothScroll(e, anchor) {
+        e.preventDefault();
+
+        const targetId = anchor.getAttribute('href');
+        if (targetId === '#') return;
+
+        const targetElement = document.querySelector(targetId);
+        if (targetElement) {
+            this.closeMobileMenu();
+
+            window.scrollTo({
+                top: targetElement.offsetTop - 80,
+                behavior: 'smooth'
+            });
+
+            // Update URL without page reload
+            history.pushState(null, null, targetId);
+
+            // Update active nav link
+            this.updateActiveNavLink();
+
+            // Announce to screen reader
+            const sectionName = targetId.replace('#', '').replace('-', ' ');
+            this.announceToScreenReader(`Navigated to ${sectionName} section`);
+        }
+    }
+
+    scrollToTop() {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+        document.querySelector('.skip-to-content').focus();
+    }
+
+    // Scroll Handling
+    handleScroll() {
+        // Navbar scroll effect
+        if (window.scrollY > 50) {
+            this.nav.classList.add('scrolled');
+        } else {
+            this.nav.classList.remove('scrolled');
+        }
+
+        // Back to top button visibility
+        if (window.scrollY > 300) {
+            this.backToTop.classList.add('visible');
+        } else {
+            this.backToTop.classList.remove('visible');
+        }
+
+        // Update active nav link
+        this.updateActiveNavLink();
+    }
+
+    updateActiveNavLink() {
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('.nav-links a');
+
+        let currentSection = '';
+
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop - 100;
+            const sectionHeight = section.clientHeight;
+
+            if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
+                currentSection = section.getAttribute('id');
+            }
+        });
+
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === `#${currentSection}`) {
+                link.classList.add('active');
+            }
+        });
+    }
+
+    // Form Handling
+    async handleFormSubmit(e) {
+        e.preventDefault();
+
+        const form = e.target;
+        const name = form.querySelector('input[type="text"]').value;
+        const email = form.querySelector('input[type="email"]').value;
+        const subject = form.querySelectorAll('input[type="text"]')[1].value;
+        const message = form.querySelector('textarea').value;
+
+        // Validation
+        if (!name || !email || !message || !subject) {
+            this.showNotification('Please fill in all fields', 'error');
+            form.querySelector('input[type="text"]').focus();
+            return;
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            this.showNotification('Please enter a valid email address', 'error');
+            form.querySelector('input[type="email"]').focus();
+            return;
+        }
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+        submitBtn.disabled = true;
+
+        try {
+            // Simulate API call
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            // Store in IndexedDB for offline support
+            if ('indexedDB' in window) {
+                await this.storeFormSubmission({ name, email, subject, message });
+            }
+
+            this.showNotification(`Thank you, ${name}! Your message has been sent successfully. I'll get back to you soon.`, 'success');
+            form.reset();
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+
+            // Track form submission
+            if (typeof gtag !== 'undefined') {
+                gtag('event', 'contact_form_submit', {
+                    'event_category': 'engagement',
+                    'event_label': 'Contact Form'
+                });
+            }
+
+            this.announceToScreenReader(`Thank you ${name}, your message has been sent successfully`);
+        } catch (error) {
+            this.showNotification('Failed to send message. Please try again.', 'error');
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        }
+    }
+
+    async storeFormSubmission(data) {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open('FormSubmissions', 1);
+
+            request.onerror = () => reject(request.error);
+            request.onsuccess = (event) => {
+                const db = event.target.result;
+                const transaction = db.transaction(['pending-submissions'], 'readwrite');
+                const store = transaction.objectStore('pending-submissions');
+
+                const submission = {
+                    id: Date.now(),
+                    data,
+                    timestamp: new Date().toISOString()
+                };
+
+                const addRequest = store.add(submission);
+                addRequest.onsuccess = () => {
+                    // Register background sync
+                    if ('serviceWorker' in navigator && 'SyncManager' in window) {
+                        navigator.serviceWorker.ready.then(registration => {
+                            registration.sync.register('submit-contact-form');
+                        });
+                    }
+                    resolve();
+                };
+                addRequest.onerror = () => reject(addRequest.error);
+            };
+
+            request.onupgradeneeded = (event) => {
+                const db = event.target.result;
+                if (!db.objectStoreNames.contains('pending-submissions')) {
+                    db.createObjectStore('pending-submissions', { keyPath: 'id' });
+                }
+            };
+        });
+    }
+
+    // Project Filtering
+    handleProjectFilter(e) {
+        if (!e.target.classList.contains('filter-btn')) return;
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.classList.remove('active');
+            btn.setAttribute('aria-pressed', 'false');
+        });
+        e.target.classList.add('active');
+        e.target.setAttribute('aria-pressed', 'true');
+
+        const filter = e.target.dataset.filter;
+        this.filterProjects(filter);
+
+        this.announceToScreenReader(`Showing ${filter === 'all' ? 'all projects' : filter + ' projects'}`);
+
+        // Track filter usage
+        if (typeof gtag !== 'undefined') {
+            gtag('event', 'project_filter', {
+                'event_category': 'engagement',
+                'event_label': filter
+            });
+        }
+    }
+
+    filterProjects(filter) {
+        let visibleCount = 0;
+
+        this.projectCards.forEach(card => {
+            const categories = card.dataset.categories.split(' ');
+
+            if (filter === 'all' || categories.includes(filter)) {
+                card.classList.remove('hidden');
+                card.style.display = 'flex';
+                visibleCount++;
+            } else {
+                card.classList.add('hidden');
+                setTimeout(() => {
+                    card.style.display = 'none';
+                }, 400);
+            }
+        });
+
+        if (this.projectCount) {
+            this.projectCount.textContent = visibleCount;
+        }
+    }
+
+    // Modal Methods
+    openProjectModal(e, btn) {
+        e.preventDefault();
+        const projectId = btn.getAttribute('data-project');
+        const modal = document.getElementById(`projectModal${projectId}`);
+
+        if (modal) {
+            this.closeCurrentModal();
+            modal.classList.add('active');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            this.trapFocus(modal);
+
+            const modalTitle = modal.querySelector('.modal-title').textContent;
+            this.announceToScreenReader(`Opened ${modalTitle}`);
+
+            // Track modal opening
+            if (typeof gtag !== 'undefined') {
+                gtag('event', 'view_project_details', {
+                    'event_category': 'engagement',
+                    'event_label': modalTitle
+                });
+            }
+        }
+    }
+
+    closeCurrentModal() {
+        const activeModal = document.querySelector('.modal.active');
+        if (activeModal) {
+            activeModal.classList.remove('active');
+            activeModal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+
+            const lastFocused = document.activeElement;
+            if (lastFocused && lastFocused.classList.contains('view-details-btn')) {
+                setTimeout(() => lastFocused.focus(), 100);
+            }
+
+            this.announceToScreenReader('Modal closed');
+        }
+    }
+
+    // Certificate View Handler - SIMPLE VERSION (Opens PDF in new tab)
+    handleCertificateViewSimple(e, btn) {
+        e.preventDefault();
+        const certificateId = btn.getAttribute('data-certificate');
+        console.log('Certificate ID clicked:', certificateId);
+
+        const certificate = this.certificateFiles[certificateId];
+
+        if (!certificate) {
+            this.showNotification(`Certificate "${certificateId}" not found.`, 'error');
+            console.error('Available certificate IDs:', Object.keys(this.certificateFiles));
+            return;
+        }
+
+        // Open PDF in new tab
+        window.open(certificate.path, '_blank');
+
+        this.showNotification(`Opening ${certificate.title}`, 'info');
+
+        // Track certificate view
+        if (typeof gtag !== 'undefined') {
+            gtag('event', 'view_certificate', {
+                event_category: 'engagement',
+                event_label: certificate.title
+            });
+        }
+    }
+
+    // Load PDF.js library
+    loadPDFJS() {
+        // Optional: Load PDF.js if you want to implement PDF viewer later
+        if (typeof pdfjsLib === 'undefined') {
+            // You can load PDF.js here if needed
+            console.log('PDF.js can be loaded here if PDF viewer is needed');
+        }
+    }
+
+    // Keyboard Navigation
+    handleKeyDown(e) {
+        // Close modal with Escape key
+        if (e.key === 'Escape') {
+            this.closeCurrentModal();
+
+            if (this.navLinks.classList.contains('active')) {
+                this.closeMobileMenu();
+            }
+        }
+
+        // Theme toggle shortcut (Ctrl/Cmd + T)
+        if ((e.ctrlKey || e.metaKey) && e.key === 't') {
+            e.preventDefault();
+            this.themeToggle.click();
+        }
+
+        // Navigate projects with arrow keys when focused
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            const focusedCard = document.activeElement.closest('.project-card');
+            if (focusedCard) {
+                e.preventDefault();
+                this.navigateProjects(focusedCard, e.key);
+            }
+        }
+
+        // Navigate certificates with arrow keys when focused
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            const focusedCard = document.activeElement.closest('.certificate-card');
+            if (focusedCard) {
+                e.preventDefault();
+                this.navigateCertificates(focusedCard, e.key);
+            }
+        }
+    }
+
+    navigateProjects(currentCard, direction) {
+        const cards = Array.from(this.projectCards).filter(card =>
+            !card.classList.contains('hidden') && card.style.display !== 'none'
+        );
+
+        const currentIndex = cards.indexOf(currentCard);
+        let nextIndex;
+
+        if (direction === 'ArrowRight') {
+            nextIndex = (currentIndex + 1) % cards.length;
+        } else if (direction === 'ArrowLeft') {
+            nextIndex = (currentIndex - 1 + cards.length) % cards.length;
+        }
+
+        if (cards[nextIndex]) {
+            cards[nextIndex].focus();
+            this.announceToScreenReader(`Project ${nextIndex + 1} of ${cards.length}`);
+        }
+    }
+
+    navigateCertificates(currentCard, direction) {
+        const cards = Array.from(document.querySelectorAll('.marquee-track:not(.marquee-track-clone) .certificate-card'));
+        const currentIndex = cards.indexOf(currentCard);
+        let nextIndex;
+
+        if (direction === 'ArrowRight') {
+            nextIndex = (currentIndex + 1) % cards.length;
+        } else if (direction === 'ArrowLeft') {
+            nextIndex = (currentIndex - 1 + cards.length) % cards.length;
+        }
+
+        if (cards[nextIndex]) {
+            cards[nextIndex].focus();
+            this.announceToScreenReader(`Certificate ${nextIndex + 1} of ${cards.length}`);
+        }
+    }
+
+    handleProjectCardKeyDown(e, card) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            const viewDetailsBtn = card.querySelector('.view-details-btn');
+            if (viewDetailsBtn) {
+                viewDetailsBtn.click();
+            }
+        }
+    }
+
+    handleCertificateCardKeyDown(e, card) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            const viewCertificateBtn = card.querySelector('.view-certificate-btn');
+            if (viewCertificateBtn) {
+                viewCertificateBtn.click();
+            }
+        }
+    }
+
+    // Animation Methods
+    animateSkillBars() {
+        const skillLevels = document.querySelectorAll('.skill-level');
+
+        // Reset all skill bars to 0 width
+        skillLevels.forEach(level => {
+            level.style.width = '0';
+        });
+
+        // Force reflow
+        void document.querySelector('.skills').offsetHeight;
+
+        // Animate each skill bar with delays
+        skillLevels.forEach((level, index) => {
+            setTimeout(() => {
+                const targetWidth = level.getAttribute('data-width') || '90%';
+                level.style.transition = 'width 1.2s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                level.style.width = targetWidth;
+            }, index * 200);
+        });
+    }
+
+    animateStatistics() {
+        if (this.statNumbers.length === 0) return;
+
+        this.statNumbers.forEach((stat, index) => {
+            const target = parseInt(stat.getAttribute('data-count'));
+            const duration = 2000;
+            const increment = target / (duration / 16);
+
+            let current = 0;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                stat.textContent = Math.floor(current);
+
+                // Add visual effect to the stat card
+                if (current === target) {
+                    const statCard = stat.closest('.stat-card');
+                    if (statCard) {
+                        statCard.style.transform = 'scale(1.05)';
+                        statCard.style.boxShadow = 'var(--shadow)';
+                        setTimeout(() => {
+                            statCard.style.transform = '';
+                            statCard.style.boxShadow = '';
+                        }, 300);
+                    }
+                }
+            }, 16);
+        });
+    }
+
+    animateCertificateCards() {
+        const certificateCards = document.querySelectorAll('.certificate-card');
+
+        certificateCards.forEach((card, index) => {
+            card.style.animationDelay = `${index * 0.1}s`;
+        });
+    }
+
+    animateResumeSection() {
+        const resumeCard = document.querySelector('.resume-card');
+        const resumeHighlights = document.querySelector('.resume-highlights');
+
+        if (resumeCard) {
+            resumeCard.style.animation = 'fadeInUp 0.8s ease forwards';
+            resumeCard.style.opacity = '0';
+        }
+
+        if (resumeHighlights) {
+            setTimeout(() => {
+                resumeHighlights.style.animation = 'fadeInUp 0.8s ease 0.2s forwards';
+                resumeHighlights.style.opacity = '0';
+            }, 200);
+        }
+    }
+
+    // Notification System
+    showNotification(message, type = 'info') {
+        const existingNotification = document.querySelector('.notification');
+        if (existingNotification) {
+            existingNotification.remove();
+        }
+
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.setAttribute('role', 'alert');
+        notification.setAttribute('aria-live', 'assertive');
+        notification.innerHTML = `
+            <div class="notification-content">
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            </div>
+            <button class="notification-close" aria-label="Close notification">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.classList.add('show');
+        }, 10);
+
+        const autoRemove = setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 300);
+        }, 5000);
+
+        notification.querySelector('.notification-close').addEventListener('click', () => {
+            clearTimeout(autoRemove);
+            notification.classList.remove('show');
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 300);
+        });
+
+        this.announceToScreenReader(message);
+    }
+
+    // Accessibility Methods
+    trapFocus(element) {
+        const focusableElements = element.querySelectorAll(
+            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+
+        if (focusableElements.length === 0) return;
+
+        const firstFocusableElement = focusableElements[0];
+        const lastFocusableElement = focusableElements[focusableElements.length - 1];
+
+        const handleTabKey = (e) => {
+            if (e.key !== 'Tab') return;
+
+            if (e.shiftKey) {
+                if (document.activeElement === firstFocusableElement) {
+                    lastFocusableElement.focus();
+                    e.preventDefault();
+                }
+            } else {
+                if (document.activeElement === lastFocusableElement) {
+                    firstFocusableElement.focus();
+                    e.preventDefault();
+                }
+            }
+        };
+
+        element.addEventListener('keydown', handleTabKey);
+
+        // Store the handler for cleanup
+        element._trapFocusHandler = handleTabKey;
+
+        setTimeout(() => firstFocusableElement.focus(), 100);
+    }
+
+    announceToScreenReader(message) {
+        const announcement = document.createElement('div');
+        announcement.setAttribute('aria-live', 'polite');
+        announcement.setAttribute('aria-atomic', 'true');
+        announcement.classList.add('sr-only');
+        announcement.textContent = message;
+
+        document.body.appendChild(announcement);
+
+        setTimeout(() => {
+            if (announcement.parentNode) {
+                announcement.parentNode.removeChild(announcement);
+            }
+        }, 1000);
+    }
+
+    // Performance Methods
+    measurePerformance() {
+        const pageLoadEnd = performance.now();
+        const loadDuration = Math.round(pageLoadEnd - this.pageLoadStart);
+
+        if (this.loadTime) {
+            this.loadTime.textContent = loadDuration;
+        }
+
+        // Hide loading overlay
+        setTimeout(() => {
+            if (this.loadingOverlay) {
+                this.loadingOverlay.classList.add('hidden');
+            }
+            console.log(`Portfolio loaded in ${loadDuration}ms`);
+            this.announceToScreenReader('Portfolio loaded successfully');
+
+            // Send performance metric to analytics
+            if (typeof gtag !== 'undefined') {
+                gtag('event', 'timing_complete', {
+                    'name': 'load',
+                    'value': loadDuration,
+                    'event_category': 'Performance'
+                });
+            }
+        }, 500);
+    }
+
+    preloadCriticalResources() {
+        const resources = [
+            'https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Mono:wght@300;400;500&display=swap',
+            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
+            '/style.css',
+            '/script.js'
+        ];
+
+        resources.forEach(resource => {
+            const link = document.createElement('link');
+            link.rel = 'preload';
+            link.as = resource.endsWith('.js') ? 'script' : 'style';
+            link.href = resource;
+
+            if (link.as === 'script') {
+                link.crossOrigin = 'anonymous';
+            }
+
+            document.head.appendChild(link);
+        });
+    }
+
+    // Tracking Methods
+    trackDownload(link = null) {
+        const fileName = link ?
+            (link.download || link.href.split('/').pop()) :
+            'Ravi_Manikandan_Resume.pdf';
+
+        console.log(`Downloading: ${fileName}`);
+        this.announceToScreenReader(`Downloading ${fileName}`);
+
+        if (typeof gtag !== 'undefined') {
+            gtag('event', 'download', {
+                'event_category': 'engagement',
+                'event_label': fileName,
+                'value': 1
+            });
+        }
+    }
+
+    // Initialize projects filter
+    initProjectsFilter() {
+        if (this.projectCount) {
+            this.projectCount.textContent = this.projectCards.length;
+        }
+
+        this.projectCards.forEach((card, index) => {
+            card.style.animationDelay = `${index * 0.1}s`;
+        });
+    }
+}
+
+// Initialize portfolio when DOM is loaded
+document.addEventListener('DOMContentLoaded', () => {
+    const portfolio = new Portfolio();
+    portfolio.initProjectsFilter();
+
+    // Debug: Check what certificate IDs are available
+    console.log('Available certificate IDs:', Object.keys(portfolio.certificateFiles));
+
+    // Debug: Check what certificate buttons exist in HTML
+    const certificateBtns = document.querySelectorAll('.view-certificate-btn');
+    console.log('Found certificate buttons:', certificateBtns.length);
+    certificateBtns.forEach((btn, index) => {
+        console.log(`Button ${index + 1}: data-certificate="${btn.getAttribute('data-certificate')}"`);
+    });
+
+    // Expose portfolio instance for debugging (optional)
+    window.portfolio = portfolio;
+});
+
+// Load event for final optimizations
+window.addEventListener('load', () => {
+    // Remove loading overlay if still visible
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    if (loadingOverlay && !loadingOverlay.classList.contains('hidden')) {
+        loadingOverlay.classList.add('hidden');
+    }
+
+    // Enable service worker background sync for forms
+    if ('serviceWorker' in navigator && 'SyncManager' in window) {
+        navigator.serviceWorker.ready.then(registration => {
+            console.log('Service Worker ready for background sync');
+        });
+    }
+});
+
+// Register service worker
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/service-worker.js')
+            .then(registration => {
+                console.log('ServiceWorker registered with scope:', registration.scope);
+            })
+            .catch(error => {
+                console.log('ServiceWorker registration failed:', error);
+            });
+    });
+};  
